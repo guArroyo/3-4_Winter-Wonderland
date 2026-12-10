@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code the Cold</title>
+<meta name="claude:search" content="A storytelling mission site for students coding a Sphero BOLT robot through five winter medical rescue missions, with a practice simulator where they snap code blocks together and watch a virtual robot drive a snowy grid. Students pick the day's mission from a snowy route map, read the dispatch story, build the code blocks, tick off a checklist, answer a quick check and write a rescue report. Looks like a night-time blizzard rescue control panel with a glowing robot and red medical crosses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for 8 to 10 year olds: an adventure, clear and calm to read
+   IDEA a rescue dispatch tablet in a blizzard: route map of stops, dispatch cards, mission log
+   PICTURE the illustrated cover scene, then a snowy route map with 5 mission stops that light up when done
+   COLOUR one night world: navy ground, snow white panels, ice blue, rescue red accent, star yellow for done
+   TYPE Fredoka display + Nunito text
+   LAYOUT laptop: hero picture with title over it, map band, one mission panel at a time; phone: stacked */
+:root{color-scheme:dark;--bg:#0e1f45;--deep:#091633;--panel:#f6fbff;--pink:#ffe9ea;--ink:#13284f;--soft:#4a5f88;--ice:#9fe3ff;--red:#e0464e;--gold:#ffd54a;--green:#2e9e6e;--blue:#4a90d9;--purple:#8e5bd0;--orange:#e8a33a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:14px;padding-block:14px}
+.top img{width:52px;height:52px;background:#fff;border-radius:12px;padding:5px}
+.top b{font-family:Fredoka,sans-serif;font-size:19px}
+.top span{display:block;color:var(--ice);font-size:14px}
+.hero{position:relative;border-radius:22px;overflow:hidden;background:var(--deep)}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.crew{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-top:18px}
+.crew h1{font-size:clamp(30px,4.6vw,48px)}
+.crew p{margin:.4em 0 0;color:#dbe8ff;max-width:62ch}
+.crewbox{background:rgba(255,255,255,.08);border:1px solid rgba(159,227,255,.35);border-radius:16px;padding:12px 14px}
+.crewbox label{display:block;font-size:14px;color:var(--ice);font-weight:800}
+.crewbox input{width:min(260px,70vw);height:44px;border-radius:10px;border:2px solid var(--ice);padding:0 12px;font-size:16px;background:#fff;color:var(--ink)}
+@media(max-width:700px){.crew{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="wrap">
+  <div class="top"><img src="logo.png" alt="K-12 STEAM Program logo"><div><b>Snowcode · Code the Cold</b><span>SCESD Winter Wonderland · 3rd–4th grade · Sphero BOLT</span></div></div>
+  <div class="hero"><img src="cover.jpg" alt="A glowing rescue robot in the snow pulls a medical kit toward a small clinic during a night blizzard"></div>
+  <div class="crew">
+    <div>
+      <h1>The blizzard is here. BOLT is the rescue robot.</h1>
+      <p>Snow has buried every road in town, and doctors can't drive to their patients. Your crew will code BOLT through 5 rescue missions, one each day of the week. Pick today's mission on the map to start.</p>
+    </div>
+    <div class="crewbox"><label for="crewName">Our crew name</label><input id="crewName" maxlength="30" placeholder="Team Snowball"></div>
+  </div>
+</header>
+
+<style>
+.mapband{margin-top:28px;background:linear-gradient(#16305f,#5e8fc4 70%,#d6ecfa 70%,#fff);padding-block:22px 18px}
+.maphead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.maphead h2{font-size:26px}
+.maphead span{color:var(--ice);font-weight:800}
+.route{position:relative;margin-top:14px}
+.route svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stops{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stop{background:#fff;color:var(--ink);border:3px solid #fff;border-radius:18px;padding:12px 10px;text-align:center;min-height:150px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 rgba(9,22,51,.25);transition:transform .15s}
+.stop:hover{transform:translateY(-3px)}
+.stop[aria-current=true]{border-color:var(--red)}
+.stop .dot{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 22px Fredoka,sans-serif;background:var(--ink);color:#fff}
+.stop.done .dot{background:var(--gold);color:var(--ink)}
+.stop b{font-family:Fredoka,sans-serif;font-size:17px;line-height:1.15}
+.stop small{color:var(--soft);font-size:13px;line-height:1.3}
+@media(max-width:760px){.stops{grid-template-columns:minmax(0,1fr)}.stop{flex-direction:row;min-height:0;text-align:left}.stop .dot{flex:none}.route svg{display:none}}
+</style>
+<section class="mapband" aria-labelledby="mapTitle">
+  <div class="wrap">
+    <div class="maphead"><h2 id="mapTitle">Rescue route</h2><span id="progress">0 of 5 missions complete</span></div>
+    <div class="route">
+      <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M5 5 L95 5" stroke="#ffffff" stroke-width=".6" stroke-dasharray="1 2" fill="none" vector-effect="non-scaling-stroke"/></svg>
+      <div class="stops" id="stops"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mission{padding-block:30px 40px}
+.panel{background:var(--panel);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,34px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+@media(max-width:860px){.panel{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;background:var(--red);color:#fff;font:600 15px Fredoka,sans-serif;padding:5px 14px;border-radius:99px}
+.panel h2{font-size:clamp(30px,4vw,44px);margin-top:10px}
+.career{margin:10px 0 0;font-weight:800;color:#a8343b}
+.dispatch{margin-top:16px;background:var(--ink);color:#fff;border-radius:16px;padding:16px 18px;position:relative}
+.dispatch h3{font-size:17px;color:var(--gold)}
+.dispatch p{margin:.4em 0 0}
+.fact{margin-top:14px;border-left:5px solid var(--blue);padding:4px 0 4px 14px}
+.fact b{color:var(--blue)}
+.goal{margin-top:16px;font-size:18px;font-weight:800}
+.blocks{display:grid;gap:8px;margin-top:10px}
+.blk{display:flex;gap:12px;align-items:center;border-radius:12px;padding:10px 14px;color:#fff;font-weight:600}
+.blk b{font-family:Fredoka,sans-serif;font-size:17px;white-space:nowrap}
+.side h3{font-size:22px}
+.check{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.check label{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid #d3e3f5;border-radius:12px;padding:10px 12px;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--green);flex:none}
+.check input:checked+span{text-decoration:line-through;color:var(--soft)}
+.quiz{margin-top:20px;background:var(--pink);border-radius:16px;padding:14px 16px}
+.quiz p{margin:0 0 8px;font-weight:800}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:44px;border-radius:10px;border:2px solid #f2b8bc;background:#fff;color:var(--ink);padding:8px 12px}
+.opt.right{background:#dff5ea;border-color:var(--green)}
+.opt.wrong{background:#fde2e2;border-color:var(--red)}
+.fb{margin:8px 0 0;font-weight:800;min-height:1.5em}
+.blank{display:flex;gap:8px;flex-wrap:wrap}
+.blank input{height:44px;border-radius:10px;border:2px solid #f2b8bc;padding:0 12px;font-size:16px;width:12em}
+.btn{min-height:44px;border:0;border-radius:12px;padding:0 18px;font:600 17px Fredoka,sans-serif;background:var(--ink);color:#fff}
+.btn.red{background:var(--red)}
+.report{margin-top:20px}
+.report label{font-weight:800;display:block}
+.report textarea{width:100%;min-height:96px;border-radius:12px;border:2px solid #d3e3f5;padding:10px 12px;font-size:16px;margin-top:6px;color:var(--ink)}
+.done-row{margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.badge{font-weight:800;color:var(--green)}
+.shot{margin-top:10px}
+.shot img{max-width:100%;border-radius:12px;margin-top:8px;border:2px solid #d3e3f5}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.nav .btn{background:rgba(255,255,255,.12);border:2px solid var(--ice)}
+</style>
+<style>
+.sim{margin-top:22px;background:#eaf5ff;color:var(--ink);border-radius:24px;padding:clamp(16px,3vw,30px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,30px)}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+.sim h3{font-size:24px}
+.sim .sub{margin:4px 0 12px;color:var(--soft)}
+.board{position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(#ffffff,#d6ecfa);border:3px solid var(--ink)}
+.grid{display:grid}
+.cell{aspect-ratio:1;border:1px dashed #c3d9ef;display:grid;place-items:center}
+.cell svg{width:72%;height:72%}
+.bot{position:absolute;display:grid;place-items:center;transition:left .35s ease,top .35s ease}
+.bot svg{width:78%;height:78%;transition:transform .3s}
+.led{position:absolute;right:8px;top:8px;background:var(--ink);color:#fff;border-radius:10px;padding:4px 10px;font:600 14px Fredoka,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:18px;height:18px}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.pb{min-height:44px;border:0;border-radius:12px;padding:0 14px;color:#fff;font:600 16px Fredoka,sans-serif}
+.prog{list-style:none;padding:10px;margin:12px 0 0;min-height:64px;background:#fff;border:2px dashed #9bbbe0;border-radius:14px;display:flex;flex-wrap:wrap;gap:6px;counter-reset:n}
+.prog:empty::before{content:"Tap blocks above to build your code";color:var(--soft);align-self:center}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:10px;color:#fff;padding:6px 6px 6px 10px;font:600 15px Fredoka,sans-serif;counter-increment:n}
+.chip::before{content:counter(n) ".";opacity:.8}
+.chip button{width:30px;height:30px;border:0;border-radius:8px;background:rgba(0,0,0,.2);color:#fff;font-size:16px}
+.opts2{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;align-items:center}
+.opts2 label{display:inline-flex;gap:8px;align-items:center;font-weight:800;min-height:44px}
+.opts2 input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+.step{display:inline-flex;align-items:center;border:2px solid var(--orange);border-radius:12px;overflow:hidden}
+.step button{width:40px;height:40px;border:0;background:#fff3df;font-size:20px;color:var(--ink)}
+.step b{padding:0 10px}
+.runrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.status{margin-top:12px;font-weight:800;min-height:3em;border-radius:12px;padding:10px 12px;background:#fff}
+.status.win{background:#dff5ea;color:#17603f}
+.status.oops{background:#fde2e2;color:#8a1f26}
+.goalbox{background:#fff;border-radius:12px;padding:10px 12px;border-left:5px solid var(--red);margin-bottom:12px}
+.howto{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px}
+.howto span{display:inline-flex;gap:8px;align-items:center}
+.howto i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;font:700 15px Fredoka,sans-serif;flex:none}
+.cell.trail{background:radial-gradient(circle,rgba(224,70,78,.55) 0 12%,transparent 13%)}
+.cell.trail svg{opacity:.95}
+.cell.bad{background:repeating-linear-gradient(45deg,rgba(224,70,78,.25) 0 6px,transparent 6px 12px)}
+.ghost{position:absolute;display:none;border:3px dashed var(--red);border-radius:50%;transform:scale(.8)}
+.tdot{display:inline-block;width:12px;height:12px;border-radius:50%;background:rgba(224,70,78,.6)}
+.gl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+.gl li{display:flex;gap:8px;align-items:center;font-size:15px}
+.gl .tick{width:22px;height:22px;border-radius:6px;border:2px solid #9bbbe0;display:grid;place-items:center;font-weight:800;flex:none}
+.gl li.ok{color:#17603f;font-weight:800}
+.gl li.ok .tick{background:var(--green);border-color:var(--green);color:#fff}
+.lbl{margin:12px 0 6px;font-weight:800;font-size:14px;color:var(--soft)}
+.chip.now{outline:4px solid var(--gold);transform:scale(1.06)}
+.btn.big{padding:0 28px;font-size:19px}
+.flake{position:fixed;top:-20px;color:#fff;font-size:22px;pointer-events:none;z-index:9;animation:fall 2.4s linear forwards;text-shadow:0 0 6px #9fe3ff}
+@keyframes fall{to{transform:translateY(105vh) rotate(240deg);opacity:.2}}
+</style>
+<main class="wrap mission" id="mission" aria-live="polite"></main>
+
+<style>
+footer{background:var(--deep);padding-block:26px;color:#c9d8f2;font-size:15px}
+footer a{color:var(--ice)}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+</style>
+<footer>
+  <div class="wrap">
+    <div>Code BOLT in the Sphero Edu app on your Chromebook: <a href="https://edu.sphero.com" target="_blank" rel="noopener">edu.sphero.com</a></div>
+    <div>Created by the K-12 STEAM Program at Hartnell College Foundation for the SCESD Winter Wonderland Intersession.</div>
+  </div>
+</footer>
+
+<script>
+{
+const M=[
+ {id:'mission-1',name:'Whiteout Rescue',career:'Flight Paramedic',
+  story:'Dispatch to all crews: the clinic at the edge of town is out of medicine, and the road is lost in a whiteout. Our flight paramedic can\'t land in this wind. BOLT, you are the only one who can get through. Follow the exact path we give you!',
+  fact:'A storm is a blizzard when winds blow 35 mph or more and snow cuts how far you can see to under a quarter mile, for 3 hours. In a whiteout, rescuers follow exact directions.',
+  goal:'Drive BOLT along the L-shaped storm course and deliver the medicine to the clinic.',
+  blocks:[['Roll','heading 0° · speed 80 · 2 s','--blue'],['Roll','heading 90° · speed 80 · 2 s','--blue'],['Matrix','show a snowflake when you arrive','--purple']],
+  steps:['Connect BOLT to your Chromebook in Sphero Edu','Aim BOLT so it faces down the storm course','Add a Roll block to drive the first part of the path','Add a second Roll block with a new heading to turn','Test it! Change speed or seconds until BOLT reaches the clinic','Show a snowflake on the LED matrix when BOLT arrives'],
+  q:{t:'mc',p:'In a Roll block, what does "heading" tell BOLT?',o:['Which direction to drive','How fast to drive','What color to glow'],a:0},
+  rep:'Our robot got lost when ___. We fixed it by ___.'},
+ {id:'mission-2',name:'Frostbite Clinic',career:'Emergency Room Nurse',
+  story:'Dispatch: patients from the storm are arriving cold, with frostbite on their fingers and toes. The ER nurse needs BOLT to be a patient monitor that shows how warm each patient is getting, step by step. Order matters!',
+  fact:'A healthy body is about 98.6°F inside. Below 95°F is hypothermia, which is dangerous. Frostbite hits fingers, toes, nose and ears first.',
+  goal:'Make BOLT\'s LED matrix go from cold to warm to safe, then visit 3 warming stations.',
+  blocks:[['Matrix','blue snowflake (cold patient)','--purple'],['Matrix','yellow (warming up)','--purple'],['Matrix','red heart (safe)','--purple']],
+  steps:['Say the color order out loud with your crew: blue, yellow, red','Code the blue snowflake, then yellow, then the red heart','Add Delay blocks so each picture stays on screen','Drive BOLT to 3 warming stations, pausing at each one','Test it and check the order is right'],
+  q:{t:'mc',p:'What order should BOLT\'s LED matrix show as the patient warms up?',o:['Blue snowflake → yellow → red heart','Red heart → yellow → blue snowflake','Yellow → blue snowflake → red heart'],a:0},
+  rep:'The order we chose was ___ because ___.'},
+ {id:'mission-3',name:'Polar Research Station',career:'Polar Station Doctor',
+  story:'Dispatch: the storm has reached the polar research station. All winter long, one doctor cares for every scientist there. She needs BOLT to patrol the station again and again, even when polar night makes everything dark.',
+  fact:'The coldest temperature ever measured on Earth was about −128°F, at Vostok Station in Antarctica. Wind makes cold feel even colder. That is called wind chill.',
+  goal:'Use a loop to patrol around the station 3 times, and turn on BOLT\'s lights when it gets dark.',
+  blocks:[['Loop','repeat 3 times','--orange'],['Roll','forward, then turn 90° (do it 4 times for a square)','--blue'],['If','light sensor reads dark → lights on','--green']],
+  steps:['Plan a square patrol path around the station','Put your Roll blocks inside a Loop block','Set the loop to repeat 3 times','Count how many blocks the loop saved you','Turn off the lights for polar night and test the light sensor'],
+  q:{t:'blank',p:'To patrol 3 times without copying blocks, we used a ______ block.',a:['loop','repeat','loops']},
+  rep:'We used a loop to ___. Without a loop we would need ___ more blocks.'},
+ {id:'mission-4',name:'Ice Planet Medical Drop',career:'Space Medicine Doctor',
+  story:'Dispatch from NASA: an astronaut on an icy moon needs a medical kit. The ground is full of ice boulders and cracks. BOLT is our rover now, and it has to react when it bumps into something.',
+  fact:'Uranus has the coldest air of any planet, about −370°F. Jupiter\'s moon Europa is covered in a thick shell of ice.',
+  goal:'IF BOLT bumps an ice boulder, THEN it backs up and turns. Deliver the kit to the astronaut.',
+  blocks:[['On collision','when BOLT bumps an ice boulder','--green'],['Roll','back up, then turn 45°','--blue'],['Matrix','red cross: kit delivered','--purple']],
+  steps:['Set up ice boulders (cups) on the course','Add an On Collision event to your program','Inside it, code BOLT to back up and turn','Drive BOLT to the astronaut and test a bump','Show a red cross when the kit is delivered'],
+  q:{t:'mc',p:'What starts the code inside an On Collision event?',o:['BOLT bumping into something','The room getting dark','Pressing the Start button'],a:0},
+  rep:'Our rule was IF ___ THEN ___. It helped the rover by ___.'},
+ {id:'mission-5',name:'Code the Cold Showcase',career:'Emergency Dispatcher',
+  story:'Dispatch: the blizzard is at its peak! A skier is stuck on the hill and their fingers are freezing. This is the big one. Use everything you learned to plan and run a full emergency response, then show the town how your crew saved the day.',
+  fact:'Weather forecasters use data like wind speed, snowfall and temperature to warn towns before a blizzard, so emergency teams are ready.',
+  goal:'Build one program with a loop, a collision rule and an LED message, then present your rescue.',
+  blocks:[['Loop','patrol the town','--orange'],['On collision','dodge the snowdrift','--green'],['Matrix','warm-up colors and a victory star','--purple']],
+  steps:['Plan your rescue route with your crew','Add a loop, a collision rule and an LED message','Test one part at a time','Practice your run 2 times','Present your rescue and the hardest bug you fixed'],
+  q:{t:'mc',p:'Your program runs but BOLT does not do what you expected. What should you do first?',o:['Test one part at a time to find the bug','Delete the whole program and start over','Make BOLT go faster'],a:0},
+  rep:'The hardest bug this week was ___. We fixed it by ___.',shot:true}
+];
+
+const SIM=[
+ {map:["DDDDDDD","S...DDD","DDD.DDD","DDD.DDD","DDDCDDD"],leds:[['snowflake','#4a90d9']],rule:false,
+  goal:'Drive through the whiteout to the clinic, then show a snowflake.',
+  checks:[['Reach the clinic',r=>r.reached('C')],['Show a snowflake on the LED',r=>r.ledHas('snowflake')]],
+  hint:'Try Roll forward 3 times, Turn right, then Roll forward 3 more times.'},
+ {map:[".......","S.W....",".......","..W..W.","......."],leds:[['blue','#4a90d9'],['yellow','#e3b21a'],['red heart','#e0464e']],rule:false,
+  goal:'Visit all 3 warming stations, and show blue, then yellow, then the red heart.',
+  checks:[['Visit all 3 warming stations',r=>r.all('W'),r=>r.count('W')+'/3'],['LED shows blue, then yellow, then red heart',r=>r.ledOrder(['blue','yellow','red heart'])]],
+  hint:'Order matters! Roll forward 2 to reach the first station. Put the LED blocks in the order the patient warms up.'},
+ {map:[".......","..S.P..","...T...","..P.P..","......."],leds:[['headlights','#e8a33a']],rule:false,
+  goal:'Patrol all 3 flags and come back to the start, using a loop and only 3 or fewer blocks.',
+  checks:[['Visit all 3 flags',r=>r.all('P'),r=>r.count('P')+'/3'],['Finish back at the start',r=>r.home()],['Use a loop (Repeat 2× or more)',r=>r.loops>1],['Use 3 blocks or fewer',r=>r.n>0&&r.n<=3]],
+  hint:'One side of the square is Roll forward, Roll forward, Turn right. Then press + to repeat it!'},
+ {map:[".......","S..B...","...B...","...B.A.","......."],leds:[['red cross','#e0464e']],rule:true,
+  goal:'Turn ON the collision rule, bump a boulder on purpose, then reach the astronaut and show a red cross.',
+  checks:[['Collision rule is ON',r=>r.ruleOn],['Bump an ice boulder',r=>r.bumps>0],['Reach the astronaut',r=>r.reached('A')],['Show a red cross',r=>r.ledHas('red cross')]],
+  hint:'With the rule on, BOLT turns right when it bumps. Roll into the boulder, then keep rolling and turning to get around!'},
+ {map:[".......","S..D...","...D..K",".......","......."],leds:[['warm-up colors','#e3b21a'],['victory star','#ffd54a']],rule:true,
+  goal:'Rescue the skier! Use a loop or the collision rule, and show at least one LED message.',
+  checks:[['Reach the stuck skier',r=>r.reached('K')],['Show an LED message',r=>r.leds.length>0],['Use a loop or the collision rule',r=>r.loops>1||r.ruleOn]],
+  hint:'Plan the route around the snowdrifts first, then test one part at a time.'}
+];
+const ICON={
+ D:'<svg viewBox="0 0 20 20"><path d="M2 16 Q5 8 10 11 Q14 6 18 16Z" fill="#fff" stroke="#9bbbe0" stroke-width="1.5"/></svg>',
+ B:'<svg viewBox="0 0 20 20"><path d="M3 15 L6 6 L13 4 L17 12 L14 16Z" fill="#cfe6f7" stroke="#5e8fc4" stroke-width="1.5"/></svg>',
+ T:'<svg viewBox="0 0 20 20"><path d="M2 17 L10 4 L18 17Z" fill="#e0464e"/><rect x="8.5" y="10" width="3" height="7" fill="#fff"/></svg>',
+ C:'<svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="3" fill="#fff" stroke="#13284f" stroke-width="1.5"/><rect x="8" y="4" width="4" height="12" fill="#e0464e"/><rect x="4" y="8" width="12" height="4" fill="#e0464e"/></svg>',
+ W:'<svg viewBox="0 0 20 20"><circle cx="10" cy="11" r="7" fill="#e8a33a"/><path d="M10 3 Q14 8 10 12 Q7 9 10 3Z" fill="#e0464e"/></svg>',
+ P:'<svg viewBox="0 0 20 20"><rect x="5" y="2" width="2" height="16" fill="#13284f"/><path d="M7 3 L16 6 L7 9Z" fill="#2e9e6e"/></svg>',
+ A:'<svg viewBox="0 0 20 20"><circle cx="10" cy="8" r="5" fill="#fff" stroke="#13284f" stroke-width="1.5"/><rect x="7" y="6" width="6" height="3" rx="1.5" fill="#4a90d9"/><path d="M5 18 Q10 11 15 18Z" fill="#fff" stroke="#13284f" stroke-width="1.5"/></svg>',
+ K:'<svg viewBox="0 0 20 20"><circle cx="10" cy="6" r="3" fill="#e0464e"/><path d="M6 17 L10 9 L14 17" stroke="#13284f" stroke-width="2" fill="none"/><path d="M2 18 L18 15" stroke="#4a90d9" stroke-width="2"/></svg>',
+ S:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#9bbbe0" stroke-width="2" stroke-dasharray="2 2"/></svg>'
+};
+const NAMES={D:'Snowdrift',B:'Ice boulder',T:'Station tent',C:'Clinic',W:'Warming station',P:'Patrol flag',A:'Astronaut',K:'Stuck skier',S:'Start'};
+const BOT='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="#9fe3ff" stroke="#13284f" stroke-width="1.5"/><rect x="6" y="6" width="8" height="8" rx="1.5" fill="#13284f"/><path d="M10 7.5 L13 10 L10 12.5Z" fill="#ffd54a"/></svg>';
+let SS={prog:[],loops:1,rule:false};
+const simHTML=i=>{const c=SIM[i],used=[...new Set(c.map.join('').replace(/\./g,''))];
+ return `<section class="sim" aria-label="Practice simulator">
+  <div class="howto"><b>How to play:</b><span><i>1</i> Tap blocks to build BOLT's code. The dotted trail shows where it will go.</span><span><i>2</i> Press <b>Run</b> to watch BOLT drive.</span><span><i>3</i> Crashed or missed a goal? Fix a block and run again.</span></div>
+  <div><h3>Practice run: virtual BOLT</h3><p class="sub">Test your plan here, then build it on the real BOLT in Sphero Edu.</p>
+   <div class="board" id="board"><div class="grid" id="grid" style="grid-template-columns:repeat(${c.map[0].length},minmax(0,1fr))"></div><div class="ghost" id="ghost"></div><div class="bot" id="bot">${BOT}</div><div class="led" id="led">LED: off</div></div>
+   <div class="legend"><span><i class="tdot"></i>Planned path</span>${used.map(k=>`<span>${ICON[k]}${NAMES[k]}</span>`).join('')}</div></div>
+  <div><div class="goalbox"><b>Goal:</b> ${esc(c.goal)}<ul class="gl" id="gl"></ul></div>
+   <p class="lbl">Code blocks (tap to add)</p>
+   <div class="pal" id="pal">
+    <button class="pb" style="background:var(--blue)" data-b="F">Roll forward</button>
+    <button class="pb" style="background:var(--blue)" data-b="L">Turn left</button>
+    <button class="pb" style="background:var(--blue)" data-b="R">Turn right</button>
+    ${c.leds.map(l=>`<button class="pb" style="background:var(--purple)" data-b="LED:${esc(l[0])}">Matrix: ${esc(l[0])}</button>`).join('')}
+   </div>
+   <p class="lbl">BOLT's code</p>
+   <ol class="prog" id="prog"></ol>
+   <div class="opts2">
+    <span class="step" aria-label="Loop count"><button id="lm" aria-label="Fewer repeats">−</button><b id="lc">Repeat 1×</b><button id="lp" aria-label="More repeats">+</button></span>
+    ${c.rule?'<label><input type="checkbox" id="rule"> On collision: turn right</label>':''}
+   </div>
+   <div class="runrow"><button class="btn red big" id="run">Run</button><button class="btn" id="undo">Undo</button><button class="btn" id="clear">Clear</button><button class="btn" id="hint" style="background:var(--soft)">Hint</button></div>
+   <p class="status" id="status">Tap a block to start. Watch the dotted trail.</p></div>
+ </section>`};
+const simInit=i=>{
+ const c=SIM[i],H=c.map.length,W=c.map[0].length;
+ SS={prog:((S.sims&&S.sims[i])||[]).slice(),loops:1,rule:false};
+ let start;c.map.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='S')start={x,y}}));
+ const g=document.getElementById('grid'),bot=document.getElementById('bot'),ghost=document.getElementById('ghost'),led=document.getElementById('led'),st=document.getElementById('status'),prog=document.getElementById('prog'),gl=document.getElementById('gl');
+ g.innerHTML=c.map.map((r,y)=>[...r].map((ch,x)=>`<div class="cell" data-xy="${x},${y}">${ICON[ch]||''}</div>`).join('')).join('');
+ bot.style.width=ghost.style.width=100/W+'%';bot.style.height=ghost.style.height=100/H+'%';
+ const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
+ const at=q=>c.map[q.y]?.[q.x];
+ const place=(el,p,d)=>{el.style.left=p.x*100/W+'%';el.style.top=p.y*100/H+'%';if(el.firstElementChild)el.firstElementChild.style.transform=`rotate(${d*90}deg)`};
+ const sim=()=>{let p={...start},d=0,visited=new Set(),leds=[],bumps=0,crashed='',steps=[],path=[{...p}];
+  const all=[];for(let k=0;k<SS.loops;k++)SS.prog.forEach((b,j)=>all.push([b,j]));
+  for(const [b,j] of all){let msg='';
+   if(b==='L')d=(d+3)%4;else if(b==='R')d=(d+1)%4;
+   else if(b==='F'){const n={x:p.x+DIRS[d][0],y:p.y+DIRS[d][1]},t=at(n);
+    if(t===undefined||t==='D'||t==='B'||t==='T'){
+     if(SS.rule){bumps++;d=(d+1)%4;msg='Bump! Collision rule: BOLT turns right.'}
+     else{crashed=t===undefined?'BOLT drove off the map!':`BOLT crashed into the ${NAMES[t].toLowerCase()}!`;steps.push({p:{...p},d,j,crash:n});break}
+    }else{p=n;visited.add(`${t}${p.x},${p.y}`);path.push({...p})}}
+   else leds.push(b.slice(4));
+   steps.push({p:{...p},d,j,led:leds[leds.length-1],msg});
+  }
+  const cnt=k=>{let got=0;c.map.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch===k&&visited.has(`${k}${x},${y}`))got++}));return got};
+  const need=k=>c.map.join('').split(k).length-1;
+  const res={n:SS.prog.length,loops:SS.loops,ruleOn:SS.rule,bumps,leds,count:cnt,all:k=>cnt(k)===need(k),
+   reached:k=>at(p)===k,home:()=>p.x===start.x&&p.y===start.y,ledHas:n=>leds.includes(n),
+   ledOrder:a=>{const f=leds.filter(x=>a.includes(x));return f.length===a.length&&f.every((x,k)=>x===a[k])}};
+  return {steps,res,crashed,path,end:p,d}};
+ const drawChecks=r=>{gl.innerHTML=c.checks.map(([t,f,extra])=>{const ok=f(r);return `<li class="${ok?'ok':''}"><span class="tick">${ok?'✓':''}</span>${esc(t)}${extra?` <b>(${esc(extra(r))})</b>`:''}</li>`}).join('')};
+ const preview=()=>{const o=sim();
+  g.querySelectorAll('.cell').forEach(el=>el.classList.remove('trail','bad'));
+  o.path.slice(1).forEach(q=>{const el=g.querySelector(`[data-xy="${q.x},${q.y}"]`);if(el)el.classList.add('trail')});
+  const last=o.steps[o.steps.length-1];
+  if(last&&last.crash){const el=g.querySelector(`[data-xy="${last.crash.x},${last.crash.y}"]`);if(el)el.classList.add('bad')}
+  ghost.style.display=SS.prog.length?'block':'none';place(ghost,o.end,0);
+  drawChecks(o.res);return o};
+ const color=b=>b==='F'||b==='L'||b==='R'?'var(--blue)':'var(--purple)';
+ const label=b=>({F:'Roll forward',L:'Turn left',R:'Turn right'}[b]||'Matrix: '+b.slice(4));
+ const drawProg=()=>{prog.innerHTML=SS.prog.map((b,k)=>`<li class="chip" data-k="${k}" style="background:${color(b)}">${esc(label(b))}<button data-x="${k}" aria-label="Remove block">×</button></li>`).join('');document.getElementById('lc').textContent=`Repeat ${SS.loops}×`;S.sims=S.sims||{};S.sims[i]=SS.prog;save();
+  const o=preview();
+  if(!SS.prog.length){st.className='status';st.textContent='Tap a block to start. Watch the dotted trail.'}
+  else if(o.crashed){st.className='status oops';st.textContent='Careful: the trail shows '+o.crashed.replace('BOLT drove','BOLT will drive').replace('BOLT crashed','BOLT will crash')+' Change a block.'}
+  else{st.className='status';st.textContent=`${SS.prog.length} block${SS.prog.length>1?'s':''} ready. Press Run to test it!`}};
+ place(bot,start,0);drawProg();
+ document.getElementById('pal').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||SS.prog.length>=16)return;SS.prog.push(b.dataset.b);drawProg()});
+ prog.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;SS.prog.splice(+x.dataset.x,1);drawProg()});
+ document.getElementById('lm').onclick=()=>{SS.loops=Math.max(1,SS.loops-1);drawProg()};
+ document.getElementById('lp').onclick=()=>{SS.loops=Math.min(6,SS.loops+1);drawProg()};
+ document.getElementById('undo').onclick=()=>{SS.prog.pop();drawProg()};
+ document.getElementById('clear').onclick=()=>{SS.prog=[];SS.loops=1;place(bot,start,0);led.textContent='LED: off';drawProg()};
+ document.getElementById('hint').onclick=()=>{st.className='status';st.textContent='Hint: '+c.hint};
+ const rb=document.getElementById('rule');if(rb)rb.onchange=()=>{SS.rule=rb.checked;drawProg()};
+ let running=false;
+ document.getElementById('run').onclick=async()=>{
+  if(running)return;if(!SS.prog.length){st.className='status oops';st.textContent='Add some blocks first! Tap Roll forward to start.';return}
+  running=true;const o=sim();
+  const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;const wait=ms=>new Promise(r=>setTimeout(r,fast?60:ms));
+  place(bot,start,0);led.textContent='LED: off';st.className='status';st.textContent='BOLT is driving...';await wait(300);
+  for(const s1 of o.steps){
+   prog.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('now',+ch.dataset.k===s1.j));
+   place(bot,s1.p,s1.d);if(s1.led)led.textContent='LED: '+s1.led;if(s1.msg)st.textContent=s1.msg;
+   await wait(480);
+  }
+  prog.querySelectorAll('.chip').forEach(ch=>ch.classList.remove('now'));
+  running=false;
+  if(o.crashed){st.className='status oops';st.textContent=o.crashed+' Debug it: which block sent BOLT the wrong way?';return}
+  if(c.checks.every(([,f])=>f(o.res))){st.className='status win';st.textContent='Rescue complete! Now build the same code on the real BOLT.';snow()}
+  else{const miss=c.checks.find(([,f])=>!f(o.res));st.className='status oops';st.textContent='BOLT is safe, but one goal is not done yet: '+miss[0].toLowerCase()+'. Look at the checklist and try again.'}
+ };
+};
+const snow=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let k=0;k<26;k++){const f=document.createElement('span');f.className='flake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.animationDelay=Math.random()*.8+'s';f.style.fontSize=14+Math.random()*18+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),3400)}};
+
+const KEY='codeTheCold.v1';
+let S={crew:'',done:{},checks:{},notes:{},sims:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stopsEl=document.getElementById('stops'),mEl=document.getElementById('mission'),crew=document.getElementById('crewName');
+crew.value=S.crew||'';
+crew.addEventListener('input',()=>{S.crew=crew.value;save()});
+const cur=()=>{const h=location.hash.slice(1);return Math.max(0,M.findIndex(m=>m.id===h))};
+const drawStops=i=>{
+  stopsEl.innerHTML=M.map((m,k)=>`<button class="stop${S.done[m.id]?' done':''}" data-k="${k}" aria-current="${k===i}"><span class="dot">${S.done[m.id]?'★':k+1}</span><span><small><b>Day ${k+1}</b></small><br><b>${esc(m.name)}</b><br><small>${esc(m.career)}</small></span></button>`).join('');
+  const n=M.filter(m=>S.done[m.id]).length;
+  document.getElementById('progress').textContent=`${n} of 5 missions complete`;
+};
+const drawMission=i=>{
+  const m=M[i],ch=S.checks[m.id]||[];
+  const quiz=m.q.t==='mc'
+    ?`<div class="opts">${m.q.o.map((o,k)=>`<button class="opt" data-o="${k}">${esc(o)}</button>`).join('')}</div>`
+    :`<div class="blank"><input id="blankIn" aria-label="Your answer"><button class="btn" id="blankBtn">Check</button></div>`;
+  mEl.innerHTML=`<article class="panel">
+   <div>
+    <span class="tag">Day ${i+1} · Mission ${i+1} of 5</span>
+    <h2>${esc(m.name)}</h2>
+    <p class="career">Career of the Day: ${esc(m.career)}</p>
+    <div class="dispatch"><h3>Incoming dispatch${S.crew?' for '+esc(S.crew):''}</h3><p>${esc(m.story)}</p></div>
+    <p class="fact"><b>Cold Fact:</b> ${esc(m.fact)}</p>
+    <p class="goal">Your mission: ${esc(m.goal)}</p>
+    <div class="blocks">${m.blocks.map(b=>`<div class="blk" style="background:var(${b[2]})"><b>${esc(b[0])}</b><span>${esc(b[1])}</span></div>`).join('')}</div>
+   </div>
+   <div class="side">
+    <h3>Mission checklist</h3>
+    <ul class="check">${m.steps.map((s,k)=>`<li><label><input type="checkbox" data-c="${k}"${ch[k]?' checked':''}><span>${esc(s)}</span></label></li>`).join('')}</ul>
+    <div class="quiz"><p>Quick check: ${esc(m.q.p)}</p>${quiz}<p class="fb" id="fb"></p></div>
+    <div class="report"><label for="rep">Rescue report</label><textarea id="rep" placeholder="${esc(m.rep)}">${esc(S.notes[m.id]||'')}</textarea></div>
+    ${m.shot?`<div class="shot"><label for="shotIn"><b>Add a screenshot of your program</b> (it stays on this Chromebook)</label><br><input type="file" id="shotIn" accept="image/*"><div id="shotOut"></div></div>`:''}
+    <div class="done-row"><button class="btn red" id="doneBtn">${S.done[m.id]?'Mission complete ★':'Mark mission complete'}</button><span class="badge" id="badge">${S.done[m.id]?'Great rescue, crew!':''}</span></div>
+   </div>
+  </article>
+  ${simHTML(i)}
+  <div class="nav">${i>0?`<a class="btn" href="#${M[i-1].id}" style="display:grid;place-items:center;text-decoration:none">← Day ${i}</a>`:'<span></span>'}${i<4?`<a class="btn" href="#${M[i+1].id}" style="display:grid;place-items:center;text-decoration:none">Day ${i+2} →</a>`:''}</div>`;
+  const fb=document.getElementById('fb');
+  mEl.querySelectorAll('[data-c]').forEach(c=>c.addEventListener('change',()=>{const a=S.checks[m.id]||[];a[+c.dataset.c]=c.checked;S.checks[m.id]=a;save()}));
+  mEl.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+    mEl.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));
+    const ok=+b.dataset.o===m.q.a;b.classList.add(ok?'right':'wrong');
+    fb.textContent=ok?'Correct! Nice thinking, rescuer.':'Not quite. Talk it over with your crew and try again.';
+  }));
+  const bb=document.getElementById('blankBtn');
+  if(bb){const chk=()=>{const v=document.getElementById('blankIn').value.trim().toLowerCase();fb.textContent=m.q.a.includes(v)?'Correct! A loop repeats your code.':'Not quite. Hint: it repeats code again and again.'};bb.addEventListener('click',chk);document.getElementById('blankIn').addEventListener('keydown',e=>{if(e.key==='Enter')chk()})}
+  document.getElementById('rep').addEventListener('input',e=>{S.notes[m.id]=e.target.value;save()});
+  const si=document.getElementById('shotIn');
+  if(si)si.addEventListener('change',()=>{const f=si.files[0];if(!f)return;const img=new Image();img.alt='Our program screenshot';img.src=URL.createObjectURL(f);const o=document.getElementById('shotOut');o.innerHTML='';o.appendChild(img)});
+  document.getElementById('doneBtn').addEventListener('click',()=>{S.done[m.id]=!S.done[m.id];save();render()});
+};
+const render=()=>{const i=cur();drawStops(i);drawMission(i);simInit(i)};
+stopsEl.addEventListener('click',e=>{const b=e.target.closest('.stop');if(!b)return;location.hash=M[+b.dataset.k].id;document.getElementById('mission').scrollIntoView({behavior:'smooth'})});
+window.addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>
