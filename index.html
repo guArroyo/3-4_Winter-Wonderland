@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Code the Cold</title>
-<meta name="claude:search" content="A storytelling mission site for students coding a Sphero BOLT robot through five winter medical rescue missions, with a practice simulator where they snap code blocks together and watch a virtual robot drive a snowy grid. Students pick the day's mission from a snowy route map, read the dispatch story, build the code blocks, tick off a checklist, answer a quick check and write a rescue report. Looks like a night-time blizzard rescue control panel with a glowing robot and red medical crosses.">
+<meta name="claude:search" content="A storytelling mission site for students coding a Sphero BOLT robot through five winter medical rescue missions, with a practice simulator where they snap code blocks together and watch a virtual robot drive a snowy grid, and a button that opens the matching Sphero Edu lesson to drive the real robot. Students pick the day's mission from a snowy route map, read the dispatch story, build the code blocks, tick off a checklist, answer a quick check and write a rescue report. Looks like a night-time blizzard rescue control panel with a glowing robot and red medical crosses.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -51,7 +51,7 @@ button{cursor:pointer}
       <h1>The blizzard is here. BOLT is the rescue robot.</h1>
       <p>Snow has buried every road in town, and doctors can't drive to their patients. Your crew will code BOLT through 5 rescue missions, one each day of the week. Pick today's mission on the map to start.</p>
     </div>
-    <div class="crewbox"><label for="crewName">Our crew name</label><input id="crewName" maxlength="30" placeholder="Team Snowball"></div>
+    <div class="crewbox"><label for="crewName">Our crew name</label><input id="crewName" maxlength="30" placeholder="Team Snowball"><label for="boltName" style="margin-top:8px">Our BOLT's name</label><input id="boltName" maxlength="12" placeholder="SB-1A2B"></div>
   </div>
 </header>
 
@@ -173,6 +173,11 @@ button{cursor:pointer}
 .lbl{margin:12px 0 6px;font-weight:800;font-size:14px;color:var(--soft)}
 .chip.now{outline:4px solid var(--gold);transform:scale(1.06)}
 .btn.big{padding:0 28px;font-size:19px}
+.drive{margin-top:18px;background:#13284f;color:#fff;border-radius:16px;padding:16px 18px}
+.drive h3{font-size:20px;color:var(--gold)}
+.drive ol{margin:8px 0 12px;padding-left:1.3em;display:grid;gap:4px}
+.sb{background:#fff;color:var(--ink);border-radius:6px;padding:0 6px;white-space:nowrap}
+.drivebtn{display:inline-grid;place-items:center;text-decoration:none}
 .flake{position:fixed;top:-20px;color:#fff;font-size:22px;pointer-events:none;z-index:9;animation:fall 2.4s linear forwards;text-shadow:0 0 6px #9fe3ff}
 @keyframes fall{to{transform:translateY(105vh) rotate(240deg);opacity:.2}}
 </style>
@@ -185,7 +190,7 @@ footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 </style>
 <footer>
   <div class="wrap">
-    <div>Code BOLT in the Sphero Edu app on your Chromebook: <a href="https://edu.sphero.com" target="_blank" rel="noopener">edu.sphero.com</a></div>
+    <div>Drive the real BOLT in Sphero Edu: <a id="footLesson" href="https://edu.sphero.com" target="_blank" rel="noopener">open the Code the Cold lesson</a></div>
     <div>Created by the K-12 STEAM Program at Hartnell College Foundation for the SCESD Winter Wonderland Intersession.</div>
   </div>
 </footer>
@@ -360,20 +365,23 @@ const simInit=i=>{
   prog.querySelectorAll('.chip').forEach(ch=>ch.classList.remove('now'));
   running=false;
   if(o.crashed){st.className='status oops';st.textContent=o.crashed+' Debug it: which block sent BOLT the wrong way?';return}
-  if(c.checks.every(([,f])=>f(o.res))){st.className='status win';st.textContent='Rescue complete! Now build the same code on the real BOLT.';snow()}
+  if(c.checks.every(([,f])=>f(o.res))){st.className='status win';st.className='status win';st.innerHTML='Rescue complete! Now <a href="'+LESSON_URL+'" target="_blank" rel="noopener">drive it on the real BOLT in Sphero Edu →</a>';snow()}
   else{const miss=c.checks.find(([,f])=>!f(o.res));st.className='status oops';st.textContent='BOLT is safe, but one goal is not done yet: '+miss[0].toLowerCase()+'. Look at the checklist and try again.'}
  };
 };
 const snow=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let k=0;k<26;k++){const f=document.createElement('span');f.className='flake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.animationDelay=Math.random()*.8+'s';f.style.fontSize=14+Math.random()*18+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),3400)}};
 
+/* Paste the share link of the Sphero Edu lesson here. Until then the button opens Sphero Edu. */
+const LESSON_URL='https://edu.sphero.com';
 const KEY='codeTheCold.v1';
-let S={crew:'',done:{},checks:{},notes:{},sims:{}};
+let S={crew:'',bolt:'',done:{},checks:{},notes:{},sims:{}};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stopsEl=document.getElementById('stops'),mEl=document.getElementById('mission'),crew=document.getElementById('crewName');
 crew.value=S.crew||'';
 crew.addEventListener('input',()=>{S.crew=crew.value;save()});
+const boltIn=document.getElementById('boltName');boltIn.value=S.bolt||'';boltIn.addEventListener('input',()=>{S.bolt=boltIn.value.toUpperCase();save();const t=document.getElementById('boltTag');if(t)t.textContent=S.bolt||'SB-____'});
 const cur=()=>{const h=location.hash.slice(1);return Math.max(0,M.findIndex(m=>m.id===h))};
 const drawStops=i=>{
   stopsEl.innerHTML=M.map((m,k)=>`<button class="stop${S.done[m.id]?' done':''}" data-k="${k}" aria-current="${k===i}"><span class="dot">${S.done[m.id]?'★':k+1}</span><span><small><b>Day ${k+1}</b></small><br><b>${esc(m.name)}</b><br><small>${esc(m.career)}</small></span></button>`).join('');
@@ -394,6 +402,17 @@ const drawMission=i=>{
     <p class="fact"><b>Cold Fact:</b> ${esc(m.fact)}</p>
     <p class="goal">Your mission: ${esc(m.goal)}</p>
     <div class="blocks">${m.blocks.map(b=>`<div class="blk" style="background:var(${b[2]})"><b>${esc(b[0])}</b><span>${esc(b[1])}</span></div>`).join('')}</div>
+    <div class="drive">
+     <h3>Drive the real BOLT</h3>
+     <ol>
+      <li>Practice below until your goal checklist is all green.</li>
+      <li>Open the Code the Cold lesson in Sphero Edu (it opens in a new tab).</li>
+      <li>Tap <b>Connect</b> and pick your BOLT: <b class="sb" id="boltTag">${esc(S.bolt||'SB-____')}</b>. Hold BOLT next to the Chromebook.</li>
+      <li>Aim BOLT, build the same blocks, and press <b>Start</b>.</li>
+      <li>Come back to this tab for your quick check and rescue report.</li>
+     </ol>
+     <a class="btn red drivebtn" href="${LESSON_URL}" target="_blank" rel="noopener">Open Sphero Edu: Day ${i+1} →</a>
+    </div>
    </div>
    <div class="side">
     <h3>Mission checklist</h3>
@@ -420,6 +439,7 @@ const drawMission=i=>{
   if(si)si.addEventListener('change',()=>{const f=si.files[0];if(!f)return;const img=new Image();img.alt='Our program screenshot';img.src=URL.createObjectURL(f);const o=document.getElementById('shotOut');o.innerHTML='';o.appendChild(img)});
   document.getElementById('doneBtn').addEventListener('click',()=>{S.done[m.id]=!S.done[m.id];save();render()});
 };
+document.getElementById('footLesson').href=LESSON_URL;
 const render=()=>{const i=cur();drawStops(i);drawMission(i);simInit(i)};
 stopsEl.addEventListener('click',e=>{const b=e.target.closest('.stop');if(!b)return;location.hash=M[+b.dataset.k].id;document.getElementById('mission').scrollIntoView({behavior:'smooth'})});
 window.addEventListener('hashchange',render);
